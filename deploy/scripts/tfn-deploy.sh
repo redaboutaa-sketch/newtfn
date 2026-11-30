@@ -6,6 +6,7 @@
 # Usage :
 #   tfn-deploy preprod    <branche|commit> [--dry-run] [--approve-infra]
 #   tfn-deploy production <commit>         [--dry-run] [--approve-infra]
+#   tfn-deploy production <commit> --autorisation <fichier> [--dry-run]   (circuit SEO automatique, voir plus bas)
 #   tfn-deploy rollback   preprod|production <commit>
 #   tfn-deploy status
 #
@@ -15,7 +16,12 @@
 #   par empreinte dans /etc/techformanord/deploy-reviewed.sha256 : toute modification bloque le déploiement tant qu'un
 #   administrateur ne l'a pas relue et approuvée (--approve-infra) ;
 # - production : commit présent sur la branche de production, déjà en préproduction, confirmation tapée du commit ;
-# - image candidate testée sur un port local avant remplacement ; image précédente étiquetée <env>-rollback.
+# - image candidate testée sur un port local avant remplacement ; image précédente étiquetée <env>-rollback ;
+# - mode non interactif (production seulement) : --autorisation remplace la confirmation tapée UNIQUEMENT si le fichier
+#   est une autorisation signée par le contrôleur de livraison SEO (HMAC, clé /etc/tfn-seo/livraison/cle-autorisation,
+#   root 0600), liée à ce dépôt, à ce commit exact et à la production, non expirée et jamais utilisée. Ce mode ne lève
+#   pas l'épinglage d'infrastructure : toute modification des fichiers épinglés reste bloquante (--approve-infra refusé).
+#   Sans --autorisation, le comportement est inchangé (confirmation tapée du commit).
 set -euo pipefail
 SRC=
 
@@ -26,6 +32,9 @@ WORK=/var/lib/tfn-deploy
 LOG=/var/log/tfn-deploy.log
 # Branche dont doivent provenir les commits de production (à passer à « main » après fusion des PR).
 PROD_BRANCH=${TFN_PROD_BRANCH:-$(cat "$CONF_DIR/prod-branch" 2>/dev/null || echo main)}
+AUTH_KEY=/etc/tfn-seo/livraison/cle-autorisation
+AUTH_USED=$WORK/autorisations-utilisees
+AUTH_REPO=redaboutaa-sketch/newtfn
 PINNED_FILES=(deploy/docker-compose.preprod.yml deploy/docker-compose.preprod.alias.yml deploy/docker-compose.production.yml
   deploy/docker-compose.production.predns.yml site/Dockerfile forms/Dockerfile lms/Dockerfile deploy/nginx/default.conf.template .dockerignore deploy/scripts/tfn-deploy.sh)
 
@@ -54,6 +63,31 @@ check_public_version() { # $1 env, $2 sha court
   die "$(public_url "$1")/version.txt renvoie « $v » au lieu de $2."
 }
 
+verify_authorization() { # $1 fichier, $2 sha complet, $3 dry (1 = n'utilise pas l'autorisation) ; sortie : motif
+  AUTH_FILE=$1 AUTH_SHA=$2 AUTH_DRY=$3 AUTH_KEY=$AUTH_KEY AUTH_USED=$AUTH_USED AUTH_REPO=$AUTH_REPO python3 -I -c '
+import datetime, hashlib, hmac, json, os, sys
+e = os.environ
+try:
+    d = json.load(open(e["AUTH_FILE"])); key = open(e["AUTH_KEY"]).read().strip().encode()
+except (OSError, ValueError) as x:
+    print("illisible (%s)" % x.__class__.__name__); sys.exit(1)
+mac = d.pop("hmac", "")
+canon = json.dumps(d, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+used = open(e["AUTH_USED"]).read().split() if os.path.exists(e["AUTH_USED"]) else []
+for ok, why in ((hmac.compare_digest(mac, hmac.new(key, canon, hashlib.sha256).hexdigest()), "signature invalide"),
+                (d.get("depot") == e["AUTH_REPO"] and d.get("env") == "production", "autre dépôt ou environnement"),
+                (d.get("sha") == e["AUTH_SHA"], "liée à un autre commit"),
+                (d.get("expire", "") >= now, "expirée"), (d.get("nonce") not in used, "déjà utilisée")):
+    if not ok:
+        print(why); sys.exit(1)
+if e["AUTH_DRY"] != "1":
+    with open(e["AUTH_USED"], "a") as f:
+        f.write(d["nonce"] + "\n")
+print("nonce %s, contrôles : %s" % (d["nonce"][:6], ", ".join(d.get("controles", []))[:160]))
+'
+}
+
 cmd_status() {
   for e in preprod production; do echo "$e : $(curl -s --max-time 10 "$(public_url $e)/version.txt" || echo '?')"; done
   echo "Branche de production : $PROD_BRANCH"
@@ -80,8 +114,13 @@ cmd_rollback() {
 
 cmd_deploy() {
   local env=$1 ref=$2; shift 2
-  local dry=0 approve=0
-  for a in "$@"; do case $a in --dry-run) dry=1 ;; --approve-infra) approve=1 ;; *) die "option inconnue : $a" ;; esac; done
+  local dry=0 approve=0 auth=""
+  while [ $# -gt 0 ]; do case $1 in --dry-run) dry=1 ;; --approve-infra) approve=1 ;;
+    --autorisation) [ $# -ge 2 ] || die "fichier d'autorisation manquant."; auth=$2; shift ;; *) die "option inconnue : $1" ;; esac; shift; done
+  if [ -n "$auth" ]; then
+    [ "$env" = production ] || die "--autorisation n'existe que pour la production."
+    [ $approve = 0 ] || die "--autorisation et --approve-infra sont incompatibles : une modification d'infrastructure exige l'administrateur."
+  fi
   [[ $env =~ ^(preprod|production)$ ]] || die "environnement inconnu."
   exec 9>/run/tfn-deploy.lock; flock -n 9 || die "un déploiement est déjà en cours."
 
@@ -106,11 +145,16 @@ cmd_deploy() {
     echo "Fichiers d'infrastructure modifiés depuis la dernière relecture :"
     diff <(cat "$PINS" 2>/dev/null) <(echo "$now") | sed -n 's/^> [^ ]*  /  /p' || true
     echo "Voir : git -C $REPO diff <dernier-commit-relu> $short -- ${PINNED_FILES[*]}"
+    [ -z "$auth" ] || die "fichiers d'infrastructure modifiés : le circuit automatique ne peut pas les approuver (administrateur requis)."
     [ $approve = 1 ] || die "relire ces fichiers (volumes, privileged, réseaux, ports, labels Traefik, sudo/setuid) puis relancer avec --approve-infra."
     [ $dry = 1 ] || { read -r -p "Tapez « J'AI RELU » pour approuver : " ok; [ "$ok" = "J'AI RELU" ] || die "non approuvé."; echo "$now" > "$PINS"; chmod 600 "$PINS"; log "INFRA approuvée pour $short"; }
   fi
 
-  if [ "$env" = production ] && [ $dry = 0 ]; then
+  if [ -n "$auth" ]; then
+    mkdir -p "$WORK"
+    local why; why=$(verify_authorization "$auth" "$sha" "$dry") || die "autorisation refusée : $why"
+    log "AUTORISATION circuit SEO acceptée pour $short ($why)"
+  elif [ "$env" = production ] && [ $dry = 0 ]; then
     echo "Mise en PRODUCTION de $short sur https://techformanord.fr"
     read -r -p "Tapez le commit ($short) pour confirmer : " ok; [ "$ok" = "$short" ] || die "confirmation incorrecte."
   fi
