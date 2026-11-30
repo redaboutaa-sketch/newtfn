@@ -29,9 +29,30 @@ Recette navigateur (si Chromium disponible, variable `CHROME`) : `cd qa && npm c
 
 Plusieurs ajustements à valider ensemble peuvent rester dans une même branche et une même PR : l'aperçu se met à jour à chaque commit. Les changements indépendants utilisent des PR séparées. Après validation et fusion des PR retenues, `main` rassemble la version à livrer : ne pas choisir simplement la dernière branche. L'administrateur vérifie l'ensemble en préproduction et ne met en production qu'après validation explicite du responsable, selon les procédures documentées. L'agent n'effectue aucun déploiement sur le VPS.
 
+## Circuit SEO automatique (exception limitée, depuis le 30/11/2026)
+
+Le parcours ci-dessus reste la règle pour tout changement ordinaire. Une seule exception : les lots SEO de **classe A**
+(titres, descriptions, textes alternatifs, liens internes vers des pages publiques existantes, correction limitée du
+contenu SEO d'une page publique existante, documentation `seo/`) peuvent emprunter un circuit automatique sur le VPS :
+
+- le contrôleur de livraison (`/usr/local/lib/tfn-seo/livraison.py`, politique dans `/etc/tfn-seo/livraison/`, hors du
+  dépôt) classe le diff de façon déterministe ; tout prix, financement, certification, identité légale, coordonnée,
+  script, appel réseau, directive d'indexation, redirection, changement de build ou fichier hors périmètre rend le lot
+  inéligible (PR laissée en attente avec une question) ;
+- builds et comparaison des fichiers produits, préproduction, contrôle public : à chaque SHA, tout nouveau commit
+  invalide les attestations ;
+- la protection de `main` s'applique telle quelle : **une revue approuvée par le responsable reste obligatoire** pour
+  chaque PR (compte différent de l'auteur), ainsi que la vérification Cloudflare Pages ; aucun `--admin`, aucune
+  fausse approbation ;
+- après fusion, le commit de fusion est revalidé (build, préproduction) puis livré avec
+  `tfn-deploy production <commit> --autorisation <fichier>` : autorisation signée par le contrôleur, liée au commit
+  exact, à durée limitée et à usage unique. Ce mode ne lève jamais l'épinglage des fichiers d'infrastructure ;
+- l'agent de contenu SEO n'a aucun accès à la politique, à la clé ni à `tfn-deploy` ; une modification de cette
+  section, de `tfn-deploy.sh` ou de la politique n'est jamais validée par le circuit lui-même.
+
 ## Règles impératives
 
-- **Ne jamais déployer en production** ni proposer de commande de déploiement à exécuter sans validation explicite du responsable du site. Un agent ne lance pas `tfn-deploy`.
+- **Ne jamais déployer en production** ni proposer de commande de déploiement à exécuter sans validation explicite du responsable du site. Un agent ne lance pas `tfn-deploy` (seul le contrôleur du circuit SEO ci-dessus le fait, pour les lots de classe A approuvés).
 - Travailler sur une **branche** et proposer une **pull request** ; ne pas pousser directement sur la branche de production ; pas de `reset --hard` partagé ni de `push --force`. `main` est protégée (PR approuvée et vérification Cloudflare Pages obligatoires) ; un commit poussé après l'approbation l'annule : une fois la validation demandée, ne plus pousser sur la branche sans accord.
 - **Secrets** : aucun mot de passe, jeton, clé ou identifiant SMTP dans le dépôt, les logs ou les PR. Les valeurs réelles vivent hors dépôt sur le VPS (`/etc/techformanord/`, root uniquement). Modèle : `.env.example`.
 - Ne pas modifier sans le signaler explicitement dans la PR : `deploy/docker-compose.*.yml`, `site/Dockerfile`, `forms/Dockerfile`, `.dockerignore`, `deploy/scripts/tfn-deploy.sh`. Ces fichiers décident de ce qui s'exécute sur un serveur partagé : jamais de volume vers l'hôte, `privileged`, socket Docker, `network_mode: host`, port public, ni nouvel hôte Traefik.
