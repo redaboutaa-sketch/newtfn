@@ -1,27 +1,52 @@
 ---
 import Base from '../layouts/Base.astro';
-import { organisme, ANALYTICS } from '../lib/data';
+import { organisme, ANALYTICS, formatDate } from '../lib/data';
 const org = organisme();
+const v = org.confidentialite;
+const h = org.hebergeur;
 ---
-<Base title="Politique de confidentialité" description="Comment Tech Formation Nord traite les données personnelles transmises via le site techformanord.fr : finalités, base légale, durée de conservation, destinataires et droits." breadcrumbs={[{ name: 'Politique de confidentialité', url: '/politique-de-confidentialite/' }]}>
+<Base title="Politique de confidentialité" description="Comment Tech Formation Nord traite les données personnelles transmises via le site techformanord.fr : responsable, données, finalités, bases légales, destinataires, conservation, cookies et droits." breadcrumbs={[{ name: 'Politique de confidentialité', url: '/politique-de-confidentialite/' }]}>
   <section class="section">
     <div class="container narrow prose">
       <h1>Politique de confidentialité</h1>
+      <p class="notice-version"><strong>Version {v.version}</strong> — mise en ligne le <time datetime={v.date_mise_en_ligne}>{formatDate(v.date_mise_en_ligne)}</time></p>
+
       <h2>Responsable du traitement</h2>
-      <p>{org.nom}, {org.adresse.rue}, {org.adresse.code_postal} {org.adresse.ville} — <a href={`mailto:${org.email}`}>{org.email}</a>.</p>
-      <h2>Données collectées et finalités</h2>
-      <p>Le formulaire de contact recueille vos nom, adresse e-mail, téléphone (facultatif), profil, domaine d’intérêt et message, afin de répondre à votre demande d’information, de devis ou d’inscription, et d’assurer le suivi de cette demande.</p>
-      <h2>Base légale</h2>
-      <p>Le traitement repose sur les mesures précontractuelles prises à votre demande et, pour le suivi de la relation, sur l’intérêt légitime de l’organisme à répondre aux personnes qui le sollicitent.</p>
-      <h2>Destinataires</h2>
-      <p>Les données sont destinées aux seules personnes de Tech Formation Nord chargées de traiter votre demande. Elles ne sont ni vendues ni cédées. Elles sont hébergées par {org.hebergeur.nom}, dans l’Union européenne.</p>
-      <h2>Durée de conservation</h2>
-      <p>Les demandes sans suite sont conservées au maximum trois ans à compter du dernier contact. Les données des stagiaires sont conservées pendant la durée nécessaire au respect des obligations légales et réglementaires de l’organisme de formation.</p>
-      <h2>Mesure d’audience et cookies</h2>
+      <p>{org.raison_sociale}, {org.forme_juridique}, SIREN {org.siren}, qui exploite la marque {org.nom}.<br />
+        {org.adresse.rue}, {org.adresse.code_postal} {org.adresse.ville} — <a href={`mailto:${org.email}`}>{org.email}</a> — <a href={`tel:${org.telephone.lien}`}>{org.telephone.affiche}</a>.</p>
+
+      <h2>Formulaire de contact</h2>
+      <p><strong>Données :</strong> nom et prénom, adresse e-mail, téléphone (facultatif), profil, domaine d’intérêt, sujet et message, ainsi que la date d’envoi et la page d’origine de la demande.</p>
+      <p><strong>Finalité :</strong> répondre à votre demande d’information, de devis ou d’inscription et en assurer le suivi.</p>
+      <p><strong>Base légale :</strong> les mesures précontractuelles prises à votre demande et, pour le suivi de la relation, l’intérêt légitime de l’organisme à répondre aux personnes qui le sollicitent.</p>
+      <p><strong>Conservation :</strong> les demandes sans suite sont conservées au maximum trois ans à compter du dernier contact.</p>
+
+      <h2>Espace de formation TrainingForMe</h2>
+      <p>L’espace de formation accessible à l’adresse <a href="/trainingforme/">techformanord.fr/trainingforme/</a> est réservé aux apprenants et formateurs dont le compte a été créé par l’organisme. Il n’est pas possible d’y créer un compte soi-même.</p>
+      <p><strong>Données :</strong> nom, adresse e-mail, rôle, mot de passe (enregistré uniquement sous forme d’empreinte chiffrée), sessions et formations suivies, progression, réponses aux évaluations, travaux remis, attestations délivrées, messages de satisfaction ou de réclamation et journal des actions d’administration.</p>
+      <p><strong>Finalités :</strong> donner accès aux contenus de formation, suivre la progression, évaluer les acquis, délivrer les attestations et conserver les éléments de suivi pédagogique et qualité de l’organisme de formation.</p>
+      <p><strong>Base légale :</strong> l’exécution de la convention ou du contrat de formation et le respect des obligations légales et réglementaires de l’organisme de formation.</p>
+      <p><strong>Conservation :</strong> pendant la formation, puis pendant la durée nécessaire au respect des obligations légales et réglementaires de l’organisme de formation.</p>
+
+      <h2>Destinataires et hébergement</h2>
+      <p>Les données sont destinées aux seules personnes de {org.nom} chargées de traiter votre demande ou de suivre votre formation ; dans l’espace de formation, un formateur ne voit que les apprenants de ses propres sessions. Elles ne sont ni vendues ni cédées. Le site, le formulaire et l’espace de formation sont hébergés sur un serveur privé virtuel fourni par {h.nom}{h.localisation && <>, situé en {h.localisation}</>}.</p>
+
+      <h2>Données techniques et sécurité</h2>
+      <p>Comme tout site web, le serveur reçoit l’adresse IP et les informations techniques du navigateur à chaque visite. L’adresse IP est utilisée temporairement pour limiter les envois abusifs du formulaire et peut figurer dans les journaux techniques du serveur, utilisés pour la sécurité et le diagnostic. Dans l’espace de formation, les tentatives de connexion répétées sont limitées par compte. Les échanges avec le site sont chiffrés (HTTPS).</p>
+
+      <h2>Cookies et mesure d’audience</h2>
       {ANALYTICS.provider === 'plausible' && <p>Le site utilise Plausible Analytics, un outil de mesure d’audience sans cookie qui ne collecte aucune donnée personnelle identifiante. Aucun consentement n’est requis pour cette mesure.</p>}
       {!ANALYTICS.provider && <p>Le site ne dépose aucun cookie de mesure d’audience ni de publicité.</p>}
+      <p>Seul l’espace de formation dépose un cookie, strictement nécessaire à la connexion : il maintient votre session pendant huit heures au maximum et est supprimé à la déconnexion. Ce cookie est exempté de consentement.</p>
+
+      <h2>Liens vers d’autres services</h2>
+      <p>Les boutons WhatsApp, les liens vers les réseaux sociaux et les liens vers d’autres sites, y compris ceux des autres activités de l’organisme, ouvrent des services distincts de ce site. Aucune donnée n’est transmise à ces services tant que vous ne cliquez pas sur le lien ; ensuite, leurs propres politiques de confidentialité s’appliquent.</p>
+
       <h2>Vos droits</h2>
-      <p>Vous disposez d’un droit d’accès, de rectification, d’effacement, de limitation et d’opposition au traitement de vos données. Pour les exercer, écrivez à <a href={`mailto:${org.email}`}>{org.email}</a> ou à l’adresse postale ci-dessus. Vous pouvez également introduire une réclamation auprès de la <a href="https://www.cnil.fr/fr/plaintes" rel="noopener">CNIL</a>.</p>
+      <p>Vous disposez d’un droit d’accès, de rectification, d’effacement, de limitation et d’opposition au traitement de vos données, ainsi que d’un droit à la portabilité des données que vous avez fournies et du droit de définir des directives relatives à leur sort après votre décès. Pour les exercer, écrivez à <a href={`mailto:${org.email}`}>{org.email}</a> ou à l’adresse postale ci-dessus ; une réponse vous sera apportée dans un délai d’un mois. Vous pouvez également introduire une réclamation auprès de la <a href="https://www.cnil.fr/fr/plaintes" rel="noopener">CNIL</a>.</p>
+
+      <h2>Mise à jour de cette notice</h2>
+      <p>Cette notice peut évoluer avec les services du site. La version en vigueur et sa date de mise en ligne sont indiquées en haut de cette page.</p>
     </div>
   </section>
 </Base>
