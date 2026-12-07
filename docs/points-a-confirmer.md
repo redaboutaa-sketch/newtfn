@@ -70,3 +70,16 @@ Légende : **[Bloquant]** = à trancher avant la bascule · **[Important]** = à
 - **WordPress** : sauvegarde complète (fichiers + base) à réaliser chez IONOS avant la bascule (accès non disponible pour cette mission).
 - **DNS** : accès IONOS nécessaire le jour de la bascule (A, AAAA, www). Ne pas toucher MX, SPF, DMARC, autodiscover.
 - **SMTP** : identifiants d'une boîte d'envoi (ex. `no-reply@techformanord.fr` chez IONOS) pour le formulaire en production.
+
+## 7. Mentions légales et confidentialité (audit du 07/12/2026)
+
+Vérifié le 07/12/2026 (recherche-entreprises.api.gouv.fr) : raison sociale TECH FORMATION NORD, SAS active, siège 21 rue de Faches 59175 Vendeville, SIREN/SIRET publiés, président Nasraddin Chmaati ; clé de TVA FR40 cohérente avec le SIREN. Notice de confidentialité : version 1.0 (`organisme.yaml > confidentialite`).
+
+| # | Constat | Valeur retenue | Décision attendue |
+|---|---|---|---|
+| L1 **[Bloquant]** | Capital social et ville du RCS absents de toute source vérifiée (mentions obligatoires pour une SAS). | Non affichés (`capital_social`, `rcs` vides). | Fournir le capital et la mention RCS (extrait Kbis). |
+| L2 **[Bloquant]** | Hébergeur : VPS Hostinger confirmé ; l'entité contractante (Hostinger International Ltd, Chypre, ou autre entité selon le pays) et son téléphone ne sont pas confirmés ; l'adresse de Vilnius affichée n'a pas de source. | Adresse existante conservée. | Relever l'entité et l'adresse sur la facture Hostinger ; indiquer le pays du centre de données (hPanel). |
+| L3 **[Bloquant]** | Formulaire de production en mode test : les demandes sont enregistrées sur le serveur et ne sont transmises à personne. | Inchangé. | Configurer `production.env` (SMTP) ; choisir l'adresse de réception (C3). Si Gmail est retenu, Google devient destinataire technique (à mentionner dans la notice). |
+| L4 **[Important]** | Durées de conservation : « trois ans » pour les demandes sans suite (texte existant, non documenté) ; aucune durée chiffrée pour TrainingForMe ; journaux Docker sans rotation (conservation illimitée des journaux techniques). | Texte existant / formulation générale. | Valider les durées ; décider d'une rotation des journaux (administrateur). |
+| L5 **[Important]** | Case du formulaire « J'accepte que mes données soient utilisées… » alors que la base légale indiquée est précontractuelle / intérêt légitime. | Inchangé. | Valider la base légale ; éventuellement reformuler la case en information (« J'ai pris connaissance… »). |
+| L6 **[Important]** | Directeur de la publication (C7) et adresse e-mail publique (C3) toujours à confirmer. | Président de la SAS ; adresse Gmail. | Confirmer. |

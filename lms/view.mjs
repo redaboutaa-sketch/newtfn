@@ -30,5 +30,5 @@ export function page(title, content, user, status = 200, bodyClass = '') {
     <div class="shell${user ? '' : ' public'}">${user ? `<aside><nav aria-label="Espace pédagogique">${link('espace',roles[user.role])}
     ${link('', 'Catalogue')}${user.role === 'admin' ? link('qualite', 'Suivi qualité') : ''}</nav></aside>` : ''}
     <main id="content" tabindex="-1"><h1>${esc(title)}</h1>${content}</main></div>
-    <footer><a href="/politique-de-confidentialite/">Confidentialité</a> · <a href="/accessibilite-handicap/">Accessibilité</a> · <a href="/contact-us/">Contact</a></footer></body></html>` };
+    <footer><a href="/mentions-legales/">Mentions légales</a> · <a href="/politique-de-confidentialite/">Confidentialité</a> · <a href="/accessibilite-handicap/">Accessibilité</a> · <a href="/contact-us/">Contact</a></footer></body></html>` };
 }

@@ -6,6 +6,13 @@ nom: Tech Formation Nord
 sigle: TFN
 accroche: Organisme de formation professionnelle à Vendeville, près de Lille
 forme_juridique: SAS
+# Raison sociale et forme vérifiées le 2026-12-07 (recherche-entreprises.api.gouv.fr : TECH FORMATION NORD,
+# nature juridique 5710 = SAS, active, siège 21 rue de Faches, président Nasraddin Chmaati).
+# La marque « Tech Formation Nord » est exploitée par cette société (même dénomination).
+raison_sociale: TECH FORMATION NORD
+# Mentions non trouvées dans une source vérifiée : affichées seulement une fois renseignées.
+capital_social: "" # ex. « 1 000 € »
+rcs: "" # ex. « RCS Lille Métropole 930 182 738 »
 siren: "930 182 738"
 siret: "930 182 738 00011"
 tva: FR40930182738
@@ -84,10 +91,23 @@ qualiopi:
   logo: /img/logo-qualiopi.png
   verification_publique: "https://www.data.gouv.fr/fr/datasets/liste-publique-des-organismes-de-formation-l-6351-7-1-du-code-du-travail/"
 
+# Hébergeur : le site est servi par un serveur privé virtuel (VPS) Hostinger (srv…hstgr.cloud, vérifié le 2026-12-07).
+# Entité contractante et adresse à confirmer sur le contrat ou la facture Hostinger : les conditions générales
+# Hostinger désignent, selon le pays du client, Hostinger International Limited (61 Lordou Vironos str.,
+# 6023 Larnaca, Chypre) ou une autre entité du groupe. « telephone » et « localisation » : affichés si renseignés.
 hebergeur:
   nom: Hostinger
   adresse: Svitrigailos str. 34, LT-03230 Vilnius, Lituanie
   site: "https://www.hostinger.fr"
+  telephone: ""
+  localisation: "" # pays du centre de données du VPS (hPanel), ex. « France » ; sinon non affiché
+
+# Notice de confidentialité (/politique-de-confidentialite/). Format : « Version X.Y – date de mise en ligne ».
+# À chaque modification de fond : incrémenter la version (1.1 pour une précision, 2.0 pour un nouveau
+# traitement) et mettre à jour la date le jour de la mise en production. La date n'est pas une date de validation.
+confidentialite:
+  version: "1.0"
+  date_mise_en_ligne: "2026-12-07"
 
 # Fiche Google Business Profile : URL exacte non communiquée à ce jour.
 # Renseigner l'URL de partage de la fiche pour activer le lien « Voir nos avis sur Google ».
