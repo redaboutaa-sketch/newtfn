@@ -48,3 +48,27 @@ if (process.env.CF_PAGES === '1') {
   fs.writeFileSync(path.join(dist, 'version.txt'), `${(process.env.CF_PAGES_COMMIT_SHA || 'apercu').slice(0, 7)}\n`);
   console.log('postbuild: aperçu Cloudflare Pages (_headers noindex, version.txt)');
 }
+
+// llms.txt (site/public/llms.txt, voir seo/llms/README.md) : format llmstxt.org et liens internes contrôlés à chaque build.
+// Un lien interne doit désigner une page produite par ce build, indexable ; aucun appel réseau ici.
+{
+  const file = path.join(dist, 'llms.txt');
+  if (!fs.existsSync(file)) throw new Error('llms.txt absent du build (site/public/llms.txt)');
+  const txt = fs.readFileSync(file, 'utf8');
+  const lines = txt.split('\n');
+  const fail = (m) => { throw new Error(`llms.txt : ${m}`); };
+  if (!lines[0].startsWith('# ') || lines.filter((l) => l.startsWith('# ')).length !== 1) fail('un seul titre H1, en première ligne');
+  if (!lines.some((l) => l.startsWith('> '))) fail('présentation en citation (>) manquante');
+  if (/<[a-z!]|\t|TODO|\[\.\.\.\]|http:\/\/|[?&](utm_|gclid|fbclid)/i.test(txt)) fail('HTML, tabulation, placeholder, lien http ou paramètre de suivi');
+  if (txt.split(/\s+/).length > 1200) fail('plus de 1 200 mots');
+  const links = lines.filter((l) => l.startsWith('- '));
+  if (links.length < 8 || links.length > 25) fail(`${links.length} liens (attendu : 8 à 25)`);
+  // Hors production, toutes les pages sont en noindex : seule l'existence de la page est alors contrôlée.
+  const indexable = new Set(entries.filter((e) => env !== 'production' || !e.noindex).map((e) => e.loc));
+  for (const l of links) {
+    const m = l.match(/^- \[[^\]]+\]\((https:\/\/[^)\s]+)\): \S.+$/);
+    if (!m) fail(`ligne de lien mal formée : ${l}`);
+    if (m[1].startsWith('https://techformanord.fr/') && !indexable.has(m[1].replace('https://techformanord.fr', site))) fail(`lien interne sans page indexable dans ce build : ${m[1]}`);
+  }
+  console.log(`postbuild: llms.txt (${links.length} liens contrôlés)`);
+}

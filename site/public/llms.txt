@@ -1,0 +1,43 @@
+# Tech Formation Nord
+
+> Tech Formation Nord est un organisme de formation professionnelle installé à Vendeville, au sud de Lille. Ce site présente l’organisme et ses formations aux métiers de l’automobile, et oriente vers des sites distincts pour l’intelligence artificielle, l’esthétique et les formations en ligne.
+
+Les formations automobile se déroulent en présentiel à Vendeville. Les tarifs sont établis sur devis ; les programmes, durées, sessions et horaires figurent sur les pages liées et ne sont pas recopiés ici.
+
+La certification Qualiopi de l’organisme a été délivrée au titre des actions de formation. Elle ne certifie pas le contenu d’une formation et ne rend pas, à elle seule, une formation finançable : aucune prise en charge n’est acquise avant l’accord écrit du financeur.
+
+## Organisme
+
+- [Accueil](https://techformanord.fr/): portail d’orientation vers les formations automobile, intelligence artificielle, esthétique et en ligne.
+- [À propos](https://techformanord.fr/about-us/): présentation de l’organisme, de sa démarche pédagogique et de son identité légale.
+- [Qualité et certification Qualiopi](https://techformanord.fr/qualite/): caractéristiques du certificat, périmètre couvert et limites de ce que Qualiopi atteste.
+- [Accessibilité et handicap](https://techformanord.fr/accessibilite-handicap/): étude des adaptations possibles avec le référent handicap avant l’inscription.
+
+## Formations automobile
+
+- [Présentation des formations automobile](https://techformanord.fr/formations/automobile/): publics concernés, objectifs et modalités des formations aux métiers de l’automobile.
+- [Catalogue](https://techformanord.fr/services/): liste des modules de perfectionnement et des parcours de reconversion.
+- [Maintenance et diagnostic](https://techformanord.fr/service/maintenance/): programmes des modules de maintenance et de diagnostic (outil de diagnostic, climatisation, freinage, amortisseurs).
+- [Carrosserie et peinture](https://techformanord.fr/service/interior-cleaning/): programmes des modules de carrosserie et de peinture automobile.
+- [Commerce automobile VN/VO](https://techformanord.fr/service/wheels-alignment/): programmes des modules de commerce de véhicules neufs et d’occasion.
+- [Parcours de reconversion](https://techformanord.fr/infinite-grid-col-2/): étapes d’une reconversion et accès aux programmes des parcours mécanicien service rapide et aide carrossier.
+- [Entreprises](https://techformanord.fr/entreprises/): démarche proposée aux ateliers, garages, concessions et carrosseries pour former leurs salariés.
+
+## Informations pratiques
+
+- [Financer sa formation](https://techformanord.fr/financer-sa-formation/): dispositifs de financement envisageables selon le statut, et leurs conditions.
+- [Informations pratiques](https://techformanord.fr/informations-pratiques/): accès au centre, transports, horaires d’ouverture et restauration.
+- [Contact](https://techformanord.fr/contact-us/): formulaire de demande d’information ou de devis et coordonnées de l’organisme.
+
+## Sites spécialisés (liens externes)
+
+Chacun de ces sites dispose de ses propres mentions et conditions.
+
+- [IA Tech Formation Nord](https://iatechformanord.fr/): site du pôle intelligence artificielle de Tech Formation Nord.
+- [Maison Beauxlieux](https://maisonbeauxlieux.com/): site présentant des formations esthétiques et l’offre de location d’espaces de Maison Beauxlieux.
+- [TrainingForMe](https://trainingforme.fr/): site des formations en ligne.
+
+## Informations légales
+
+- [Mentions légales](https://techformanord.fr/mentions-legales/): éditeur du site, hébergement et sites liés.
+- [Politique de confidentialité](https://techformanord.fr/politique-de-confidentialite/): traitement des données personnelles et exercice des droits.
