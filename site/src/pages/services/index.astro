@@ -24,7 +24,7 @@ const nbModules = familles.reduce((n, x) => n + x.fiche.programmes.length, 0);
     <div class="container hero-enter" id="automobile">
       <span class="eyebrow">Catalogue automobile</span>
       <h1>Nos formations automobile</h1>
-      <p class="lead">Des modules courts de perfectionnement pour les professionnels de l’après-vente et des parcours de reconversion vers les métiers de l’atelier.</p>
+      <p class="lead">Des modules courts de perfectionnement pour les professionnels de l’après-vente et des parcours de reconversion vers les métiers de l’atelier. Pour savoir à qui s’adressent ces formations et comment elles s’organisent à Vendeville, consultez la <a href="/formations/automobile/">présentation des formations aux métiers de l’automobile</a>.</p>
       <nav aria-label="Accès rapide aux familles de formations" class="btn-row">
         {familles.map(({ fam }) => <a class="btn btn--ghost" href={`#${fam.id}`}>{fam.nom}</a>)}
         <a class="btn btn--ghost" href={`#${reconversion.id}`}>{reconversion.nom}</a>

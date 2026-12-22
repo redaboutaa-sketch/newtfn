@@ -143,6 +143,7 @@ const [introLead, ...introSuite] = f.intro;
 
   <section class="section section--tight">
     <div class="container">
+      {f.pole === 'automobile' && <p style="margin:0 0 12px"><a class="link-arrow" href={pole.url}>Toutes les formations aux métiers de l’automobile à Vendeville</a></p>}
       <p class="small muted" style="margin:0">Le financement d’une formation n’est jamais automatique : il dépend de votre statut et des règles du financeur. <a href="/financer-sa-formation/">Découvrir les solutions de financement</a> · <a href={pole.url}>Toutes les formations {pole.nom.toLowerCase()}</a></p>
     </div>
   </section>
